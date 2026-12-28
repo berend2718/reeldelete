@@ -8,7 +8,7 @@ jobs:
   ipa:
     # Openbare projecten bouwen gratis. Zolang het project privé is, wordt er niets gebouwd.
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -30,7 +30,7 @@ jobs:
 
   simulator:
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
