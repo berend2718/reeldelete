@@ -5,16 +5,15 @@ on:
 permissions:
   contents: read
 jobs:
-  build:
+  ipa:
     # Openbare projecten bouwen gratis. Zolang het project privé is, wordt er niets gebouwd.
     if: ${{ !github.event.repository.private }}
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Bouwen zonder ondertekening
         run: |
-          xcodebuild -version
           xcodebuild -project Rustig.xcodeproj -target Rustig -configuration Release \
             -sdk iphoneos SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
       - name: Inpakken als IPA
@@ -23,16 +22,24 @@ jobs:
           cp -R build/Release-iphoneos/Rustig.app Payload/
           test -f Payload/Rustig.app/rustig-instagram.user.js
           zip -qry Rustig.ipa Payload
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Rustig-ipa
           path: Rustig.ipa
           if-no-files-found: error
-      - name: Starten in de simulator
+
+  simulator:
+    if: ${{ !github.event.repository.private }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Bouwen en starten in de simulator
         run: |
+          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
+          xcrun simctl boot "$id"
           xcodebuild -project Rustig.xcodeproj -target Rustig -configuration Release \
             -sdk iphonesimulator SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO build
-          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" build/Release-iphonesimulator/Rustig.app
           mkdir beelden
@@ -43,7 +50,7 @@ jobs:
           xcrun simctl io "$id" screenshot beelden/2-na-wachten.png
           # Faalt als de app intussen is gestopt.
           xcrun simctl spawn "$id" launchctl list | grep nl.rustig.instagramfilter
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: simulator-beelden
