@@ -1,0 +1,6 @@
+build/
+Payload/
+*.ipa
+beelden/
+xcuserdata/
+.DS_Store
