@@ -93,6 +93,7 @@
 		A00000000000000000000014 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.rustig.instagramfilter;
 				PRODUCT_NAME = Rustig;
 				INFOPLIST_KEY_CFBundleDisplayName = Rustig;
@@ -117,6 +118,7 @@
 		A00000000000000000000015 = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = nl.rustig.instagramfilter;
 				PRODUCT_NAME = Rustig;
 				INFOPLIST_KEY_CFBundleDisplayName = Rustig;

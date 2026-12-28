@@ -56,3 +56,23 @@ jobs:
           name: simulator-beelden
           path: beelden
           if-no-files-found: ignore
+
+  uitgeven:
+    # Zet het installatiebestand bij Releases, maar alleen als de app ook in de simulator start.
+    needs: [ipa, simulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+      - name: Release bijwerken
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view laatste >/dev/null 2>&1 ||
+            gh release create laatste --target "$GITHUB_SHA" --title "Rustig" \
+              --notes "Nieuwste installatiebestand voor de iPhone: Rustig.ipa. De schermafbeeldingen komen uit de automatische test."
+          gh release upload laatste Rustig.ipa 1-start.png 2-na-wachten.png --clobber
