@@ -8,7 +8,7 @@ jobs:
   ipa:
     # Openbare projecten bouwen gratis. Zolang het project privé is, wordt er niets gebouwd.
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -30,7 +30,7 @@ jobs:
 
   simulator:
     if: ${{ !github.event.repository.private }}
-    runs-on: macos-15-intel
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -43,11 +43,13 @@ jobs:
           xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" build/Release-iphonesimulator/Rustig.app
           mkdir beelden
+          start=$SECONDS
           xcrun simctl launch "$id" nl.rustig.instagramfilter
-          sleep 12
-          xcrun simctl io "$id" screenshot beelden/1-start.png
-          sleep 35
-          xcrun simctl io "$id" screenshot beelden/2-na-wachten.png
+          # Tijdens het wachten, net erna en als Instagram geladen hoort te zijn.
+          for seconden in 10 20 30 60 90; do
+            while [ $((SECONDS - start)) -lt $seconden ]; do sleep 1; done
+            xcrun simctl io "$id" screenshot "beelden/na-$seconden-seconden.png"
+          done
           # Faalt als de app intussen is gestopt.
           xcrun simctl spawn "$id" launchctl list | grep nl.rustig.instagramfilter
       - uses: actions/upload-artifact@v7
@@ -75,4 +77,4 @@ jobs:
           gh release view laatste >/dev/null 2>&1 ||
             gh release create laatste --target "$GITHUB_SHA" --title "Rustig" \
               --notes "Nieuwste installatiebestand voor de iPhone: Rustig.ipa. De schermafbeeldingen komen uit de automatische test."
-          gh release upload laatste Rustig.ipa 1-start.png 2-na-wachten.png --clobber
+          gh release upload laatste Rustig.ipa na-*.png --clobber
